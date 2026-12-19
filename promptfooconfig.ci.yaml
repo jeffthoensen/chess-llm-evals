@@ -6,13 +6,14 @@ prompts:
   - id: file://prompts/plain.txt
     label: plain
 
+# providers/claude.ts, not anthropic:messages, so CI can authenticate without an API key.
 providers:
-  - id: anthropic:messages:claude-haiku-5-5
+  - id: file://providers/claude.ts
     label: haiku-5.5
-    config: { max_tokens: 1024, effort: high, thinking: { type: disabled } }
-  - id: anthropic:messages:claude-sonnet-5-5
+    config: { model: claude-haiku-5-5, max_tokens: 1024, effort: high, thinking: { type: disabled } }
+  - id: file://providers/claude.ts
     label: sonnet-5.5
-    config: { max_tokens: 1024, effort: high, thinking: { type: between_tools } }
+    config: { model: claude-sonnet-5-5, max_tokens: 1024, effort: high, thinking: { type: between_tools } }
 
 tests: file://data/puzzles.csv
 

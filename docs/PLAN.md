@@ -73,7 +73,7 @@ Dependencies (all local devDependencies, nothing global): versions and reasons i
 - `.github/workflows/eval.yml` on `pull_request`: `npm ci`, run `promptfooconfig.ci.yaml` (first 10 puzzles, scorers 1-3, both models, plain prompt, 1 repeat = 20 calls), then `check-baseline.ts` fails if legality rate < `baseline.json`.
 - Baseline value: set after the first real run, a few points below the observed CI-subset legality rate so normal temperature noise doesn't flake. I'll show you the number before committing it.
 - Pinned action SHAs, `permissions: contents: read`, job timeout 15 min.
-- PRs from forks don't get secrets, so the job skips (not fails) when `ANTHROPIC_API_KEY` is absent.
+- **Keyless CI (2026-12-19):** no API key is stored in GitHub. The eval job uses Workload Identity Federation: GitHub signs a short-lived OIDC token for the run, and Anthropic trades it for a 10-minute API token. promptfoo's built-in Anthropic provider requires `ANTHROPIC_API_KEY`, so CI uses `providers/claude.ts`, a thin wrapper on the official SDK (already in the tree via promptfoo, same version, now a direct dependency) whose credential chain does the exchange. The job skips when the federation variables aren't set or the PR comes from a fork.
 - Unit tests for scorers 1-3, the FEN fix, and kappa run in CI without the API (`node --test` via tsx, no test framework dependency).
 
 ## Threat model (checked 2026-12-19, before any install)
@@ -90,7 +90,7 @@ The one asset worth stealing is `ANTHROPIC_API_KEY` (spend). Secondary: Jeff's m
 | Third-party engine | Loading the stockfish WASM build in-process **replaces `globalThis.fetch`** (found 2026-12-19: it broke every judge API call after the first). | Stockfish runs in a child process over UCI stdin/stdout. Regression test asserts `fetch` is untouched. |
 | Judge default | promptfoo's `llm-rubric` **defaults to an OpenAI grader** when none is set. With no OpenAI key it fails; with one, outputs go to a second vendor. | Judge provider set explicitly to `anthropic:messages:claude-opus-5-5` in config. Test asserts it. |
 | promptfoo phone-home | Bundles `posthog-node` (telemetry), an update check, and `promptfoo share` (uploads results to their cloud). | `PROMPTFOO_DISABLE_TELEMETRY=1`, `PROMPTFOO_DISABLE_UPDATE=1` in npm scripts and CI. Never run `share`. No redteam/remote-generation features. |
-| CI | Secret exposure surface. | `pull_request` trigger only (never `pull_request_target`). Fork PRs get no secret, so the job skips. `permissions: contents: read`. Actions pinned to full SHAs. The key is set in `env` on the eval step only, not install. `npm ci --ignore-scripts`. No `--verbose`/debug logging (it can print request details). Timeout 15 min, concurrency cancels old runs. |
+| CI | Spend via a federated token. | No stored key. `pull_request` trigger only (never `pull_request_target`). A fork PR can edit the workflow, so the guards are outside it: GitHub gives fork `pull_request` runs read-only permissions, so no identity token ([GitHub docs](https://docs.github.com/actions/using-workflows/workflow-syntax-for-github-actions)); the Anthropic federation rule matches only `repo:jeffthoensen/chess-llm-evals:pull_request` with `repository_owner` and `actor` = `jeffthoensen`; tokens last 10 minutes and are scoped to one workspace. `id-token: write` only on the eval job; `contents: read` everywhere. The federation IDs are repository variables, not secrets (they identify, they don't authenticate). Actions pinned to full SHAs. `npm ci --ignore-scripts`. No `--verbose`/debug logging (it can print request details). Timeout 15 min, concurrency cancels old runs. |
 | Publishing | Public repo. | gitleaks pre-commit hook. Raw promptfoo output gitignored; only the summary table is committed, and I grep it for `sk-ant` before each commit. Git email confirmed as noreply. |
 
 Residual risk, accepted and stated: a compromised maintainer account on a pinned package is caught only if the lockfile hash changes or an advisory appears. The ignore-scripts and no-secret-at-install controls limit what it could do at install time, not at run time, when the key is in the env.
@@ -100,7 +100,7 @@ Residual risk, accepted and stated: a compromised maintainer account on a pinned
 - No user data, no PII, no database, no auth. Only public CC0 puzzle data and model outputs.
 - Secret: `ANTHROPIC_API_KEY` only.
   - Local: exported in your shell or `.env` (gitignored before the first commit; `.env.example` with a fake value). I never read or print it.
-  - CI: GitHub Actions secret. **You set it** with `gh secret set ANTHROPIC_API_KEY`; I don't handle the key.
+  - CI: none. Keyless login (see CI). **You create** the service account and federation rule in the Console; I never handle a key.
 - gitleaks pre-commit hook on repo setup. Already installed; no new global install needed.
 - promptfoo specifics: telemetry off (`PROMPTFOO_DISABLE_TELEMETRY=1` in scripts and CI); never run `promptfoo share` (uploads results to their cloud). Raw output JSON is gitignored; only the summarized table goes in the README.
 - Git: commits as the noreply address (verified: `114780351+jeffthoensen@users.noreply.github.com`). Check `git status` for secrets before every commit.
@@ -110,7 +110,7 @@ Residual risk, accepted and stated: a compromised maintainer account on a pinned
 - External service: Anthropic API only. We send FENs, prompts, model outputs (to the judge). Nothing private.
 - Full run: ~960 calls, roughly 1-2k tokens each. I'll look up current Haiku 5.5 / Sonnet 5.5 / judge pricing and give you a dollar estimate before the first full run; I won't guess it here.
 - Before the first run: set a monthly spend limit on the Anthropic key/workspace (you do this in the console).
-- CI exposure: only PRs from people with write access get the secret. 20 calls per PR. `concurrency` cancels superseded runs.
+- CI exposure: only the repo owner's own PRs can get a token. 20 calls per PR (about 4 cents). Recommended: a dedicated CI workspace with a monthly spend limit. `concurrency` cancels superseded runs.
 - No public endpoints, so no rate limiting needed beyond promptfoo's `maxConcurrency: 4` to stay under API rate limits.
 
 ## Failure modes

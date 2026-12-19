@@ -103,7 +103,7 @@ If some calls fail (for example, the API account runs out of credits), `npm run 
 1. Unit tests, type check, `npm audit` and `npm audit signatures`. No API key needed.
 2. The CI subset against both models. It fails if the legality rate drops below [baseline.json](baseline.json), or if more than 10% of API calls error.
 
-PRs from forks don't get the API key, so the eval job skips. The key is only in the environment of the eval step, never the install step.
+No API key is stored in GitHub. The eval job uses [Workload Identity Federation](https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions): GitHub signs a short-lived identity token for the run, and Anthropic exchanges it for an API token that expires in 10 minutes. promptfoo's built-in Anthropic provider requires an API key, so CI uses [providers/claude.ts](providers/claude.ts), a thin wrapper on the official SDK that handles the exchange. Fork PRs get read-only permissions from GitHub, so they can't get a token, and the eval job skips.
 
 ## Security
 

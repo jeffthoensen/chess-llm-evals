@@ -139,3 +139,17 @@ test('results: merging a retry keeps at most 3 answers per puzzle, originals fir
   assert.equal(missing, 1);
   assert.equal(total, 6);
 });
+
+test('CI provider: without credentials it returns an error result, never throws or hangs', async () => {
+  const saved = { ...process.env };
+  for (const k of Object.keys(process.env)) if (k.startsWith('ANTHROPIC_')) delete process.env[k];
+  process.env.ANTHROPIC_CONFIG_DIR = '/nonexistent-anthropic-config';
+  process.env.ANTHROPIC_BASE_URL = 'http://127.0.0.1:9'; // closed port: nothing leaves the machine
+  try {
+    const { default: Claude } = await import('../providers/claude.ts');
+    const r = await new Claude({ config: { model: 'claude-haiku-5-5', max_tokens: 10 } }).callApi('hi');
+    assert.match(('error' in r && r.error) || '', /^API call error/);
+  } finally {
+    process.env = saved;
+  }
+});

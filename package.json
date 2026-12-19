@@ -22,6 +22,7 @@
     "labels:agreement": "tsx scripts/agreement.ts"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "1.15.0",
     "@types/node": "26.6.12",
     "chess.js": "1.4.0",
     "promptfoo": "0.128.0",
