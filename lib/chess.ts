@@ -6,7 +6,7 @@ export type Answer = { move: string; explanation: string };
 export const MAX_OUTPUT_CHARS = 8000;
 export const UCI = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 
-/** Find the last flat {...} object in the output (the candidates prompt puts reasoning first). */
+/** Find the last flat {...} object in the output (models sometimes write text before the JSON). */
 export function parseAnswer(output: unknown): Answer | string {
   if (typeof output !== 'string') return 'output is not a string';
   if (output.length > MAX_OUTPUT_CHARS) return `output longer than ${MAX_OUTPUT_CHARS} chars`;

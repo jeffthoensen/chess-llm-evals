@@ -1,14 +1,12 @@
-# Full matrix: 40 puzzles x 2 models x 2 prompts, run with --repeat 3 (see package.json).
+# Full matrix: 40 puzzles x 2 models, run with --repeat 3 (see package.json).
 description: chess puzzles, full matrix
 
 prompts:
   - id: file://prompts/plain.txt
     label: plain
-  - id: file://prompts/candidates.txt
-    label: candidates
 
 # No temperature: current Claude models reject sampling parameters (see docs/PLAN.md).
-# Up-front thinking is off so the prompt, not hidden reasoning, is the variable under test.
+# Up-front thinking is off: we measure single-pass answers.
 providers:
   - id: anthropic:messages:claude-haiku-5-5
     label: haiku-5.5

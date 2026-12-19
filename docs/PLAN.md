@@ -57,6 +57,7 @@ Dependencies (all local devDependencies, nothing global): versions and reasons i
 
 - Providers: `anthropic:messages:claude-haiku-5-5`, `anthropic:messages:claude-sonnet-5-5`.
 - **Deviation from the brief (2026-12-19): no temperature 0.7.** Per the [thinking docs](https://platform.claude.com/docs/en/build-with-claude/thinking), sending `temperature`, `top_p` or `top_k` returns a 400 error on every model from API version 2026-10-21. Models sample at the fixed default, so repeats still measure run-to-run variance.
+- **Candidates prompt dropped (2026-12-19).** It triggered `reasoning_extraction` safety refusals on Sonnet 5.5 (1 in 2; 1 in 10 after shortening per Anthropic guidance). Dropped for both models rather than reworded to get past the classifier. Full run is now 40 x 2 models x 3 repeats = 240 calls + 240 judge calls.
 - **Up-front thinking off** for both tested models (Sonnet 5.5: `thinking: between_tools`; Haiku 5.5: `thinking: disabled`; both at `effort: high`, the highest level that allows it). Reason: with thinking on, the model reasons privately and the "list 3 candidates" prompt stops being a real variable. It also keeps cost predictable. Judge (Opus 5.5) only supports adaptive thinking; run at `effort: low`.
 - Prompts: (a) plain, (b) list 3 candidate moves with threats, then answer. For (b), the JSON must be the last thing in the output; the format scorer extracts the last JSON object. This difference is documented, not hidden.
 - `--repeat 3`. Full run = 40 × 2 × 2 × 3 = 480 model calls + 480 judge calls.
