@@ -89,9 +89,14 @@ test('results: assertion failures are graded, provider errors are excluded', asy
   writeFileSync(file, JSON.stringify({ results: { results: [
     { ...base, error: 'legality: illegal', failureReason: 1, gradingResult: { componentResults: [{ pass: false, assertion: { metric: 'legality' } }] } },
     { ...base, error: 'HTTP 529 overloaded', failureReason: 2, gradingResult: null },
+    { ...base, error: 'x', failureReason: 1, gradingResult: { componentResults: [
+      { pass: true, assertion: { metric: 'format' } },
+      { pass: false, reason: 'API call error: Connection error.', assertion: { metric: 'faithfulness' } },
+    ] } },
   ] } }));
   const rows = loadResults(file);
   assert.equal(rows[0].prompt, 'plain');
-  assert.equal(graded(rows).length, 1);
+  assert.equal(graded(rows).length, 2);
   assert.equal(graded(rows)[0].scores.legality, false);
+  assert.deepEqual(rows[2].scores, { format: true }); // judge API error is not a FAIL verdict
 });

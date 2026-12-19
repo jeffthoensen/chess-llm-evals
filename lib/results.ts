@@ -10,7 +10,7 @@ export type Row = {
   scores: Record<string, boolean>; // metric name -> pass
 };
 
-type Component = { pass: boolean; assertion?: { metric?: string } };
+type Component = { pass: boolean; reason?: string; assertion?: { metric?: string } };
 type Result = {
   provider: { id: string; label?: string };
   prompt: { label?: string };
@@ -32,11 +32,14 @@ export function loadResults(path: string): Row[] {
     error: r.failureReason === 2 ? (r.error ?? 'provider error') : null,
     scores: Object.fromEntries(
       (r.gradingResult?.componentResults ?? [])
-        .filter((c) => c.assertion?.metric)
+        // A grader (judge) API failure is not a verdict: leave that metric out of the row.
+        .filter((c) => c.assertion?.metric && !isGraderError(c))
         .map((c) => [c.assertion!.metric!, c.pass]),
     ),
   }));
 }
+
+export const isGraderError = (c: { reason?: string }) => /^API call error/.test(c.reason ?? '');
 
 /** API/provider errors are not model failures: report them separately, never count them as fails. */
 export const graded = (rows: Row[]) => rows.filter((r) => !r.error && r.output);
