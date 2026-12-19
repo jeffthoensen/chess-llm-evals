@@ -20,7 +20,7 @@ Chess works well as an eval domain because the ground truth is checkable. A move
 | 4 | [quality](scorers/quality.ts) | Centipawn loss vs Stockfish's best move at fixed depth 15. Pass if under 150 cp. | Puzzles often have more than one winning move (an alternate mate, a different winning capture). Exact match counts those as failures; this scorer doesn't. |
 | 5 | faithfulness ([rubric](promptfooconfig.yaml)) | An LLM judge, given an ASCII board, checks that every piece and square the explanation mentions exists as described, and that the explanation describes the chosen move. | A right move with a made-up explanation is a failure that scorers 1-4 can't see. The judge does not grade move quality. |
 
-The judge is Claude Opus 5.5, so neither model under test grades its own output.
+The judge is Claude Opus 5.5, so neither model under test grades its own output. It uses a [verdict-only template](prompts/judge.json): promptfoo's default asks the judge to return a `reason` field, and Anthropic's safety classifier refuses some of those requests as `reasoning_extraction`.
 
 ## Dataset
 
