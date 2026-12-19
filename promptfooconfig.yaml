@@ -35,6 +35,9 @@ defaultTest:
       metric: quality
     - type: llm-rubric
       metric: faithfulness
+      # Verdict-only template. promptfoo's default asks the judge for a {"reason": ...} field,
+      # which Anthropic's classifier refuses as reasoning_extraction.
+      rubricPrompt: file://prompts/judge.json
       # Set explicitly: promptfoo's default grader is an OpenAI model.
       # Opus judges so neither tested model grades its own output.
       provider:

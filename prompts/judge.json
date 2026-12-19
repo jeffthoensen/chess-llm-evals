@@ -1,0 +1,10 @@
+[
+  {
+    "role": "system",
+    "content": "You grade a chess explanation against a rubric. Reply with only this JSON and nothing else: {\"pass\": true} or {\"pass\": false}"
+  },
+  {
+    "role": "user",
+    "content": "<Output>\n{{ output }}\n</Output>\n<Rubric>\n{{ rubric }}\n</Rubric>"
+  }
+]

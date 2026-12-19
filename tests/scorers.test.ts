@@ -112,3 +112,15 @@ test('quality: scores in a child process and leaves globalThis.fetch alone', asy
   assert.equal((await quality(ok('g1h1'), { vars })).pass, false);
   assert.equal(globalThis.fetch, before);
 });
+
+test('prompts: nothing we send asks for reasoning (Anthropic reasoning_extraction triggers)', () => {
+  // promptfoo's default judge template asks for {"reason": ...}; that got judge calls refused.
+  const config = readFileSync('promptfooconfig.yaml', 'utf8');
+  assert.match(config, /rubricPrompt: file:\/\/prompts\/judge\.json/);
+  const rubric = config.slice(config.indexOf('value: |'), config.indexOf('evaluateOptions:')); // the judge's rubric text
+  const sent = ['prompts/plain.txt', 'prompts/judge.json'].map((f) => readFileSync(f, 'utf8')).join('\n') + rubric;
+  assert.ok(rubric.includes('faithful'), 'rubric not found');
+  for (const word of ['reason', 'think', 'scratchpad', 'trace', 'step by step', 'chain of thought', 'verbatim']) {
+    assert.ok(!sent.toLowerCase().includes(word), `prompt text contains "${word}"`);
+  }
+});
