@@ -40,7 +40,23 @@ In the Lichess file, the FEN is the position *before* the opponent's last move. 
 
 ## Results
 
-RESULTS_TABLE
+First full run, 2026-12-19: 40 puzzles × 2 models × 3 repeats = 240 answers, each graded by all 5 scorers.
+
+| Model | n | Format | Legality | Correctness | Quality | Faithfulness | Refused |
+|---|---|---|---|---|---|---|---|
+| Haiku 5.5 | 120 | 91% (85-95) | 71% (70-73) | 18% (13-23) | 18% (13-23) | 35% (33-40) | 0% |
+| Sonnet 5.5 | 120 | 98% (95-100) | 93% (90-95) | 55% (45-63) | 55% (45-63) | 63% (62-67) | 1% |
+
+Pass rate over all 3 runs, with the lowest and highest single-run rate in parentheses. 3 of 240 judge calls returned no verdict and are left out of the faithfulness rate. Reproduce with `npm run eval` and `npm run summarize`.
+
+What it shows:
+
+- **Sonnet solves about three times as many puzzles as Haiku** (55% vs 18%).
+- **Haiku plays an illegal move in about 1 of 3 answers.** Sonnet does in about 1 of 14.
+- **One run is not enough.** Sonnet's correctness ranged from 45% to 63% across the three runs of the same 40 puzzles.
+- **Quality matched correctness exactly.** Every wrong but legal move lost at least 495 centipawns, and every correct move was within 59 of Stockfish's best. These puzzles have one clearly winning move each, so the quality scorer found no alternative good moves to credit. It matters more on positions with several reasonable moves.
+- **Faithfulness is higher than correctness.** Models often describe the board accurately and still pick the wrong move.
+- **Sonnet refused 1 answer.** On a mate-in-2 it wrote analysis despite the prompt asking for JSON only, and the API's safety classifier stopped it as `reasoning_extraction`. It counts as a fail.
 
 ## Judge calibration
 
@@ -56,7 +72,7 @@ Kappa corrects for agreement by chance. If the judge passes 90% of explanations,
 
 ## Known limitations
 
-- **Judge bias.** LLM judges are lenient and favor fluent text. The judge only sees the final JSON and an ASCII board, and it is told to ignore instructions inside the response. A model could still try to talk the judge into a pass. Calibration against human labels is the check on this.
+- **Judge bias.** LLM judges are lenient and favor fluent text. The judge sees the model's whole answer next to an ASCII board, and it is told to ignore instructions inside the answer. A model could still try to talk the judge into a pass. Calibration against human labels is the check on this.
 - **Small sample.** 40 puzzles, 10 per theme. A difference of a few points between cells is noise. Per-theme numbers are too small to report.
 - **Sampling variance.** Temperature can't be set, so results vary run to run. The min-max across 3 repeats shows how much.
 - **Puzzle-solution ground truth.** Correctness only accepts the first move of the Lichess solution. The quality scorer partly fixes this. It is itself limited by engine depth: depth 15 with the small Stockfish network can misjudge deep tactics.
@@ -76,6 +92,8 @@ npm run eval               # full matrix: 240 model calls + 240 judge calls
 npm run summarize          # results table
 ```
 
+If some calls fail (for example, the API account runs out of credits), `npm run eval:retry` reruns only the failed answers into `output/retry.json`, and `npm run summarize -- output/retry.json` merges them, keeping exactly 3 answers per puzzle.
+
 `npm run eval:ci` runs the cheap subset CI uses: 10 puzzles, scorers 1-3, 1 run.
 
 ## CI
@@ -91,6 +109,7 @@ PRs from forks don't get the API key, so the eval job skips. The key is only in 
 
 - Dependencies install with `--ignore-scripts` and are pinned exactly, with a committed lockfile.
 - Model output is untrusted: its size is capped before parsing, and moves are regex-checked before they reach chess.js or Stockfish.
+- Stockfish runs in a child process. Loaded in-process, its WASM build replaces `globalThis.fetch`, which silently broke the judge's API calls. A test guards this.
 - promptfoo telemetry and update checks are off. Results are never uploaded (`promptfoo share` is not used).
 - A gitleaks pre-commit hook blocks commits that contain secrets.
 

@@ -118,6 +118,8 @@ test('prompts: nothing we send asks for reasoning (Anthropic reasoning_extractio
   // promptfoo's default judge template asks for {"reason": ...}; that got judge calls refused.
   const config = readFileSync('promptfooconfig.yaml', 'utf8');
   assert.match(config, /rubricPrompt: file:\/\/prompts\/judge\.json/);
+  // promptfoo's default grader is an OpenAI model; the judge must be set explicitly.
+  assert.match(config, /provider:\n\s+id: anthropic:messages:claude-opus-5-5/);
   const rubric = config.slice(config.indexOf('value: |'), config.indexOf('evaluateOptions:')); // the judge's rubric text
   const sent = ['prompts/plain.txt', 'prompts/judge.json'].map((f) => readFileSync(f, 'utf8')).join('\n') + rubric;
   assert.ok(rubric.includes('faithful'), 'rubric not found');

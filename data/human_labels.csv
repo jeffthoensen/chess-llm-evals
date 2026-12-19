@@ -1,0 +1,181 @@
+id,model,prompt,fen,board,move,explanation,judge_pass,human_pass
+BmmeG,sonnet-5.5,plain,r1bqk2r/1p3p1p/p3p1p1/3p4/5b2/2NB3R/PP3PPP/R2Q2K1 w kq - 0 16,"8 r . b q k . . r
+7 . p . . . p . p
+6 p . . . p . p .
+5 . . . p . . . .
+4 . . . . . b . .
+3 . . N B . . . R
+2 P P . . . P P P
+1 R . . Q . . K .
+  a b c d e f g h",d1f3,"Qf3 attacks the loose bishop on f4 and the b7 pawn simultaneously; if Black takes on h2 with check, Rxh2 wins the bishop for a pawn.",false,
+432FX,haiku-5.5,plain,4Qn2/4Nrpk/2p4p/8/3P1P2/2q4P/2P3P1/6K1 w - - 4 31,"8 . . . . Q n . .
+7 . . . . N r p k
+6 . . p . . . . p
+5 . . . . . . . .
+4 . . . P . P . .
+3 . . q . . . . P
+2 . . P . . . P .
+1 . . . . . . K .
+  a b c d e f g h",e8f7,"Qxf7 captures the rook on f7, and after Qxf7 the black king on h7 is left with no effective defense: the knight on e7 and queen on f7 coordinate to threaten mate (Qxf7 is check-free but Nf5 or Qg6 follow), with the rook gone and Black unable to recapture meaningfully.",true,
+G3xnZ,haiku-5.5,plain,8/8/2R1r1p1/5p1p/7P/5KP1/3p1P2/3k4 w - - 0 50,"8 . . . . . . . .
+7 . . . . . . . .
+6 . . R . r . p .
+5 . . . . . p . p
+4 . . . . . . . P
+3 . . . . . K P .
+2 . . . p . P . .
+1 . . . k . . . .
+  a b c d e f g h",c6d6,"The rook moves to the d-file, attacking the d2 pawn along the open file while keeping the position under control. This creates threats against the blockaded pawn and restricts Black's king on d1.",true,
+A4SvB,sonnet-5.5,plain,1nk5/R1p4Q/1pq2bp1/5p2/2P1p3/3rB3/6PP/2R3K1 b - - 0 30,"8 . n k . . . . .
+7 R . p . . . . Q
+6 . p q . . b p .
+5 . . . . . p . .
+4 . . P . p . . .
+3 . . . r B . . .
+2 . . . . . . P P
+1 . . R . . . K .
+  a b c d e f g h",d3e3,"Black wins the loose bishop on e3 with the rook, threatening Re1+ and leaving Black a piece up, while Qxc4 would just lose the queen to Rxc4.",true,
+8NYYv,haiku-5.5,plain,2kr4/ppp2prp/3p4/3N1b2/5P2/8/PPn2KPP/1RB4R w - - 0 18,"8 . . k r . . . .
+7 p p p . . p r p
+6 . . . p . . . .
+5 . . . N . b . .
+4 . . . . . P . .
+3 . . . . . . . .
+2 P P n . . K P P
+1 . R B . . . . R
+  a b c d e f g h",d5b6,"Nb6+ gives check to the king on c8 with a forcing move, gaining tempo while the black knight on c2 remains stranded near White's king and rooks.",true,
+Ka5Sd,haiku-5.5,plain,r4rk1/6pp/pbb1p2N/2p1P3/8/5R2/PPP1B1PP/5R1K b - - 2 23,"8 r . . . . r k .
+7 . . . . . . p p
+6 p b b . p . . N
+5 . . p . P . . .
+4 . . . . . . . .
+3 . . . . . R . .
+2 P P P . B . P P
+1 . . . . . R . K
+  a b c d e f g h",g7h6,"The pawn on g7 captures the checking knight on h6, removing the attacker and winning a piece for Black.",true,
+xP7Be,sonnet-5.5,plain,rn1qkbnr/pp1bp3/2p3p1/3pp1PQ/3P4/8/PPP2P1P/RNB1K1NR w KQkq - 0 9,"8 r n . q k b n r
+7 p p . b p . . .
+6 . . p . . . p .
+5 . . . p p . P Q
+4 . . . P . . . .
+3 . . . . . . . .
+2 P P P . . P . P
+1 R N B . K . N R
+  a b c d e f g h",h5g6,"Qxg6+ wins a pawn with check along the g6-e8 diagonal, since f7 is empty. After the knight blocks, the queen can go to g7 hitting the h8 rook and f8 bishop.",false,
+7ggAV,sonnet-5.5,plain,2r1kb1r/1p4pp/p1n5/3pN3/6b1/3BP1P1/PP1N1PP1/2R1K2R b Kk - 0 17,"8 . . r . k b . r
+7 . p . . . . p p
+6 p . n . . . . .
+5 . . . p N . . .
+4 . . . . . . b .
+3 . . . B P . P .
+2 P P . N . P P .
+1 . . R . K . . R
+  a b c d e f g h",c6e5,"White's knight on e5 is undefended, so Nxe5 simply wins a piece; the follow-up Bxh7 is answered by Rxh7.",true,
+432FX,sonnet-5.5,plain,4Qn2/4Nrpk/2p4p/8/3P1P2/2q4P/2P3P1/6K1 w - - 4 31,"8 . . . . Q n . .
+7 . . . . N r p k
+6 . . p . . . . p
+5 . . . . . . . .
+4 . . . P . P . .
+3 . . q . . . . P
+2 . . P . . . P .
+1 . . . . . . K .
+  a b c d e f g h",e8f7,"The rook on f7 is undefended, so Qxf7 wins it for free and threatens Qg6+ followed by Nf5 and Qxg7 mate.",false,
+dIMK4,sonnet-5.5,plain,4k3/5R1p/2p5/p5p1/5pP1/1B5P/PP2R2K/2r1r3 b - - 0 32,"8 . . . . k . . .
+7 . . . . . R . p
+6 . . p . . . . .
+5 p . . . . . p .
+4 . . . . . p P .
+3 . B . . . . . P
+2 P P . . R . . K
+1 . . r . r . . .
+  a b c d e f g h",e1e2,"Rxe2+ captures the undefended rook with check, since no white piece (Rf7, Bb3, king on h2) can recapture on e2, winning a full rook.",true,
+Ka5Sd,haiku-5.5,plain,r4rk1/6pp/pbb1p2N/2p1P3/8/5R2/PPP1B1PP/5R1K b - - 2 23,"8 r . . . . r k .
+7 . . . . . . p p
+6 p b b . p . . N
+5 . . p . P . . .
+4 . . . . . . . .
+3 . . . . . R . .
+2 P P P . B . P P
+1 . . . . . R . K
+  a b c d e f g h",b6f2,"Black's bishop on b6 captures the White rook on f2 along the b6-f2 diagonal (via c5? no—c5 is a Black pawn, so the path is blocked); the strongest resource is instead the immediate tactic Bxf2 only if the diagonal is clear, so the best practical choice is the capture that wins material while White's back rank is exposed. Note: this is a best-effort answer and I have not fully verified the tactic.",false,
+Ka5Sd,sonnet-5.5,plain,r4rk1/6pp/pbb1p2N/2p1P3/8/5R2/PPP1B1PP/5R1K b - - 2 23,"8 r . . . . r k .
+7 . . . . . . p p
+6 p b b . p . . N
+5 . . p . P . . .
+4 . . . . . . . .
+3 . . . . . R . .
+2 P P P . B . P P
+1 . . . . . R . K
+  a b c d e f g h",g7h6,"The knight on h6 gives check, and the g7 pawn can simply capture it, winning a piece. After the rook trades on f8, Black is a full knight up.",true,
+6a7sI,sonnet-5.5,plain,2b2rk1/1p4p1/p3n3/3N2Q1/P3P3/1P3P2/2P2K2/7R b - - 2 28,"8 . . b . . r k .
+7 . p . . . . p .
+6 p . . . n . . .
+5 . . . N . . Q .
+4 P . . . P . . .
+3 . P . . . P . .
+2 . . P . . K . .
+1 . . . . . . . R
+  a b c d e f g h",e6g5,"The knight on e6 attacks the undefended white queen on g5, and Nxg5 wins it for free, since nothing recaptures on g5.",true,
+432FX,haiku-5.5,plain,4Qn2/4Nrpk/2p4p/8/3P1P2/2q4P/2P3P1/6K1 w - - 4 31,"8 . . . . Q n . .
+7 . . . . N r p k
+6 . . p . . . . p
+5 . . . . . . . .
+4 . . . P . P . .
+3 . . q . . . . P
+2 . . P . . . P .
+1 . . . . . . K .
+  a b c d e f g h",e8f7,"Qxf7 captures the rook on f7, and after Qxf7 the black king on h7... wait, let me check: the queen on e8 takes the rook on f7 with check-free capture, and Black's king on h7 is then facing a queen on f7 next to it, with Knight on e7 supporting, leaving Black with no good defense against mate on the next move.",false,
+9N8Op,haiku-5.5,plain,5rk1/1p3pp1/p3p2Q/3pP3/3P4/2q1P1R1/P5PP/6K1 b - - 0 21,"8 . . . . . r k .
+7 . p . . . p p .
+6 p . . . p . . Q
+5 . . . p P . . .
+4 . . . P . . . .
+3 . . q . P . R .
+2 P . . . . . P P
+1 . . . . . . K .
+  a b c d e f g h",c3e3,"Queen takes the e3 pawn with check on the Kg1 along the e3-f2-g1 diagonal, while also attacking the white rook on g3, winning material and disrupting White's attack.",true,
+Hy6tJ,haiku-5.5,plain,1r3rk1/pB3p1p/1q2pP2/n3P3/1p1b1P1P/1P1p2B1/P1P3Q1/R5K1 w - - 0 29,"8 . r . . . r k .
+7 p B . . . p . p
+6 . q . . p P . .
+5 n . . . P . . .
+4 . p . b . P . P
+3 . P . p . . B .
+2 P . P . . . Q .
+1 R . . . . . K .
+  a b c d e f g h",b7d5,"Bishop to d5 centralizes and pressures the e6 pawn while eyeing the kingside, though this is a low-confidence choice in an unclear position.",true,
+A4SvB,haiku-5.5,plain,1nk5/R1p4Q/1pq2bp1/5p2/2P1p3/3rB3/6PP/2R3K1 b - - 0 30,"8 . n k . . . . .
+7 R . p . . . . Q
+6 . p q . . b p .
+5 . . . . . p . .
+4 . . P . p . . .
+3 . . . r B . . .
+2 . . . . . . P P
+1 . . R . . . K .
+  a b c d e f g h",d3e3,"The rook captures the white bishop on e3, winning material and eliminating White's most active minor piece while keeping the rook protected from the pressure on the c-file.",true,
+FJFGY,sonnet-5.5,plain,8/Q5pk/5p1p/2pr4/8/1P3R2/PP2q1P1/1K3R2 b - - 2 31,"8 . . . . . . . .
+7 Q . . . . . p k
+6 . . . . . p . p
+5 . . p r . . . .
+4 . . . . . . . .
+3 . P . . . R . .
+2 P P . . q . P .
+1 . K . . . R . .
+  a b c d e f g h",d5d1,"Rd1+ forces Rxd1 (the king has no escape and nothing else can interpose), and then Qxd1+ is checkmate because the Rf3 cannot cover c1 and the king has no flight squares.",true,
+PAA4v,sonnet-5.5,plain,3r1rk1/1p3pb1/3pn1p1/1q1Np3/4P3/2P1B2R/PP3PP1/2KR4 w - - 0 25,"8 . . . r . r k .
+7 . p . . . p b .
+6 . . . p n . p .
+5 . q . N p . . .
+4 . . . . P . . .
+3 . . P . B . . R
+2 P P . . . P P .
+1 . . K R . . . .
+  a b c d e f g h",d5e7,"Ne7+ is checkmate: the king on g8 has no escape squares (h7 and h8 are covered by the Rh3, f8/f7/g7 are occupied by its own pieces), and nothing can capture the knight on e7.",true,
+aLmsL,haiku-5.5,plain,3r4/1pqn1pp1/2pb4/p5kb/P2P2P1/1PP1r2P/2Q2P2/R3R1K1 w - - 0 20,"8 . . . r . . . .
+7 . p q n . p p .
+6 . . p b . . . .
+5 p . . . . . k b
+4 P . . P . . P .
+3 . P P . r . . P
+2 . . Q . . P . .
+1 R . . . R . K .
+  a b c d e f g h",e1e3,"Black's rook on e3 is attacked by the rook on e1 and is hanging to capture; taking it with Rxe3 removes the most active black piece while keeping White's position coordinated, since the Qc2 and Re1 support each other. This also threatens to consolidate the attack on the exposed Black king on g5.",false,
