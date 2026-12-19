@@ -12,6 +12,7 @@
     "test": "tsx --test tests/*.test.ts",
     "typecheck": "tsc --noEmit",
     "sample": "tsx scripts/sample-puzzles.ts",
+    "eval:smoke": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 promptfoo eval -c promptfooconfig.yaml -n 2 -o output/smoke.json --no-cache",
     "eval": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 promptfoo eval -c promptfooconfig.yaml --repeat 3 -o output/results.json --no-cache",
     "eval:ci": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 promptfoo eval -c promptfooconfig.ci.yaml -n 10 -o output/ci.json --no-cache",
     "summarize": "tsx scripts/summarize.ts output/results.json",

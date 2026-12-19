@@ -7,3 +7,4 @@ output/
 .promptfoo/
 *.log
 .DS_Store
+docs/progress.md
