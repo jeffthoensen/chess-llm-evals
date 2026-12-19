@@ -100,3 +100,13 @@ test('results: assertion failures are graded, provider errors are excluded', asy
   assert.equal(graded(rows)[0].scores.legality, false);
   assert.deepEqual(rows[2].scores, { format: true }); // judge API error is not a FAIL verdict
 });
+
+test('quality: scores in a child process and leaves globalThis.fetch alone', async () => {
+  // Regression: loading stockfish in-process replaced fetch and broke the LLM judge's API calls.
+  const before = globalThis.fetch;
+  const { default: quality } = await import('../scorers/quality.ts');
+  const vars = { fen: '6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1' }; // a1a8 is mate
+  assert.equal((await quality(ok('a1a8'), { vars })).pass, true);
+  assert.equal((await quality(ok('g1h1'), { vars })).pass, false);
+  assert.equal(globalThis.fetch, before);
+});
