@@ -88,7 +88,7 @@ test('results: assertion failures are graded, provider errors are excluded', asy
   const file = join(mkdtempSync(join(tmpdir(), 'res-')), 'r.json');
   writeFileSync(file, JSON.stringify({ results: { results: [
     { ...base, error: 'legality: illegal', failureReason: 1, gradingResult: { componentResults: [{ pass: false, assertion: { metric: 'legality' } }] } },
-    { ...base, error: 'HTTP 529 overloaded', failureReason: 2, gradingResult: null },
+    { ...base, error: 'HTTP 529 overloaded', failureReason: 2, gradingResult: null, response: { output: 'o', isRefusal: true } },
     { ...base, error: 'x', failureReason: 1, gradingResult: { componentResults: [
       { pass: true, assertion: { metric: 'format' } },
       { pass: false, reason: 'API call error: Connection error.', assertion: { metric: 'faithfulness' } },
@@ -99,6 +99,8 @@ test('results: assertion failures are graded, provider errors are excluded', asy
   assert.equal(graded(rows).length, 2);
   assert.equal(graded(rows)[0].scores.legality, false);
   assert.deepEqual(rows[2].scores, { format: true }); // judge API error is not a FAIL verdict
+  assert.equal(rows[1].refused, true);
+  assert.equal(rows[0].refused, false);
 });
 
 test('quality: scores in a child process and leaves globalThis.fetch alone', async () => {

@@ -7,6 +7,7 @@ export type Row = {
   vars: Record<string, string>;
   output: string;
   error: string | null;
+  refused: boolean; // the API's safety classifier stopped the answer (stop_reason: refusal)
   scores: Record<string, boolean>; // metric name -> pass
 };
 
@@ -15,7 +16,7 @@ type Result = {
   provider: { id: string; label?: string };
   prompt: { label?: string };
   vars: Record<string, string>;
-  response?: { output?: unknown };
+  response?: { output?: unknown; isRefusal?: boolean };
   error?: string | null;
   failureReason?: number; // promptfoo: 0 none, 1 assertion failed, 2 provider/API error
   gradingResult?: { componentResults?: Component[] } | null;
@@ -29,6 +30,7 @@ export function loadResults(path: string): Row[] {
     vars: r.vars,
     output: typeof r.response?.output === 'string' ? r.response.output : '',
     // `error` also holds assertion-failure text, so only failureReason 2 means the call itself failed.
+    refused: r.response?.isRefusal === true,
     error: r.failureReason === 2 ? (r.error ?? 'provider error') : null,
     scores: Object.fromEntries(
       (r.gradingResult?.componentResults ?? [])

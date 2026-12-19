@@ -27,8 +27,8 @@ function runs(cell: Row[]): Row[][] {
 
 const cells = [...new Set(rows.map((r) => `${r.model}|${r.prompt}`))].sort();
 let repeats = 0;
-console.log(`| model | prompt | n | ${METRICS.join(' | ')} |`);
-console.log(`|---|---|---|${METRICS.map(() => '---').join('|')}|`);
+console.log(`| model | prompt | n | ${METRICS.join(' | ')} | refused |`);
+console.log(`|---|---|---|${METRICS.map(() => '---').join('|')}|---|`);
 for (const key of cells) {
   const [model, prompt] = key.split('|');
   const cell = rows.filter((r) => r.model === model && r.prompt === prompt);
@@ -41,9 +41,11 @@ for (const key of cells) {
     const p = pct(cell, m);
     return Number.isNaN(p) ? 'n/a' : `${p.toFixed(0)}%${spread}`;
   });
-  console.log(`| ${model} | ${prompt} | ${cell.length} | ${stats.join(' | ')} |`);
+  const refused = cell.filter((r) => r.refused).length;
+  console.log(`| ${model} | ${prompt} | ${cell.length} | ${stats.join(' | ')} | ${((100 * refused) / cell.length).toFixed(0)}% |`);
 }
-console.log(`\nPass rate over all runs; (min-max) across the ${repeats} repeat(s).`);
+console.log(`\nRefused answers count as fails in every scorer.`);
+console.log(`Pass rate over all runs; (min-max) across the ${repeats} repeat(s).`);
 console.log(`Errored calls excluded: ${all.length - rows.length} of ${all.length}.`);
 const missing = METRICS.map((m) => [m, rows.filter((r) => !(m in r.scores)).length] as const).filter(([, n]) => n);
 if (missing.length) console.log(`Missing verdicts (grader API errors): ${missing.map(([m, n]) => `${m} ${n}`).join(', ')}.`);
