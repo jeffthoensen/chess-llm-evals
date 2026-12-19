@@ -153,3 +153,16 @@ test('CI provider: without credentials it returns an error result, never throws 
     process.env = saved;
   }
 });
+
+test('CI uses the same token limit as the full run, so CI numbers are comparable to the baseline', () => {
+  const full = readFileSync('promptfooconfig.yaml', 'utf8');
+  const ci = readFileSync('promptfooconfig.ci.yaml', 'utf8');
+  const modelLimit = (text: string, model: string) => {
+    const line = text.split('\n').findIndex((l) => l.includes(model));
+    return text.split('\n').slice(line, line + 3).join(' ').match(/max_tokens: (\d+)/)?.[1];
+  };
+  for (const model of ['claude-haiku-5-5', 'claude-sonnet-5-5']) {
+    assert.ok(modelLimit(full, model), `no max_tokens for ${model} in full config`);
+    assert.equal(modelLimit(ci, model), modelLimit(full, model), model);
+  }
+});

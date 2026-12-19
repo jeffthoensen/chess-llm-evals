@@ -10,10 +10,10 @@ prompts:
 providers:
   - id: file://providers/claude.ts
     label: haiku-5.5
-    config: { model: claude-haiku-5-5, max_tokens: 1024, effort: high, thinking: { type: disabled } }
+    config: { model: claude-haiku-5-5, max_tokens: 2048, effort: high, thinking: { type: disabled } }
   - id: file://providers/claude.ts
     label: sonnet-5.5
-    config: { model: claude-sonnet-5-5, max_tokens: 1024, effort: high, thinking: { type: between_tools } }
+    config: { model: claude-sonnet-5-5, max_tokens: 2048, effort: high, thinking: { type: between_tools } }
 
 tests: file://data/puzzles.csv
 
