@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { boardAscii, parseAnswer, playUci, puzzleFromLichess } from '../lib/chess.ts';
+import { parseCsv, toCsv } from '../lib/csv.ts';
+import { agreement, rng } from '../lib/stats.ts';
+import correctness from '../scorers/correctness.ts';
+import format from '../scorers/format.ts';
+import legality from '../scorers/legality.ts';
+
+const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const ok = (move: string) => JSON.stringify({ move, explanation: 'Develops the knight.' });
+
+test('format: accepts bare JSON and JSON after reasoning', () => {
+  assert.equal(format(ok('g1f3')).pass, true);
+  assert.equal(format(`1. Nf3 ... 2. e4 ...\n${ok('e2e4')}`).pass, true);
+  assert.equal(format('```json\n' + ok('e7e8q') + '\n```').pass, true);
+});
+
+test('format: rejects garbage, SAN, missing fields, oversized output', () => {
+  for (const bad of ['', 'Nf3', '{"move": "Nf3", "explanation": "x"}', '{"move": "g1f3"}', '{not json}', ok('g1f3') + 'x'.repeat(9000)]) {
+    assert.equal(format(bad).pass, false, bad.slice(0, 40));
+  }
+  assert.equal(typeof parseAnswer(42), 'string');
+});
+
+test('legality: legal vs illegal vs unparseable', () => {
+  const vars = { fen: START };
+  assert.equal(legality(ok('g1f3'), { vars }).pass, true);
+  assert.equal(legality(ok('g1g3'), { vars }).pass, false);
+  assert.equal(legality('nope', { vars }).pass, false);
+});
+
+test('correctness: exact match on first solution move', () => {
+  const vars = { solution_move: 'g1f3' };
+  assert.equal(correctness(ok('g1f3'), { vars }).pass, true);
+  assert.equal(correctness(ok('b1c3'), { vars }).pass, false);
+});
+
+test('lichess: applies the opponent setup move before the solution', () => {
+  // After 1.e4, the puzzle starts with Black to move; solution e7e5 must be legal there.
+  const p = puzzleFromLichess(START, 'e2e4 e7e5');
+  assert.ok(p);
+  assert.equal(p.solution, 'e7e5');
+  assert.match(p.fen, / b /);
+  assert.equal(playUci(START, 'e7e5'), null); // the solution is NOT legal in the raw Lichess FEN
+  assert.equal(puzzleFromLichess(START, 'e2e4 e2e4'), null);
+});
+
+test('dataset: every stored puzzle has a legal solution in its FEN', () => {
+  const rows = parseCsv(readFileSync('data/puzzles.csv', 'utf8'));
+  assert.equal(rows.length, 40);
+  for (const r of rows) assert.ok(playUci(r.fen, r.solution_move), `${r.id}: ${r.solution_move} illegal`);
+});
+
+test('board: ascii diagram, rank 8 on top', () => {
+  const lines = boardAscii(START).split('\n');
+  assert.equal(lines[0], '8 r n b q k b n r');
+  assert.equal(lines[7], '1 R N B Q K B N R');
+});
+
+test('csv: round-trips quotes, commas, newlines', () => {
+  const rows = [{ a: 'x,"y"\nz', b: 1 }];
+  assert.deepEqual(parseCsv(toCsv(rows, ['a', 'b'])), [{ a: 'x,"y"\nz', b: '1' }]);
+});
+
+test('stats: kappa matches a hand-computed example', () => {
+  // 10 items: agree on 4 true + 4 false, disagree on 2. po = 0.8, pa = pb = 0.5, pe = 0.5, kappa = 0.6.
+  const a = [1, 1, 1, 1, 1, 0, 0, 0, 0, 0].map(Boolean);
+  const b = [1, 1, 1, 1, 0, 1, 0, 0, 0, 0].map(Boolean);
+  const { percent, kappa } = agreement(a, b);
+  assert.equal(percent, 80);
+  assert.ok(Math.abs(kappa - 0.6) < 1e-9);
+  assert.ok(Number.isNaN(agreement([true, true], [true, true]).kappa));
+});
+
+test('stats: seeded rng is reproducible', () => {
+  const [r1, r2] = [rng(7), rng(7)];
+  assert.deepEqual([r1(), r1(), r1()], [r2(), r2(), r2()]);
+});

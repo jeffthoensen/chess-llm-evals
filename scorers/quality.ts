@@ -1,0 +1,69 @@
+// Scorer 4: centipawn loss vs Stockfish's best move. Pass if loss < 150.
+// Catches correct-but-different moves (e.g. an alternate mate) that exact match misses.
+import { createRequire } from 'node:module';
+import { parseAnswer, playUci } from '../lib/chess.ts';
+
+const DEPTH = 15; // fixed depth, so scores are reproducible
+const THRESHOLD = 150;
+const MATE = 10_000;
+const TIMEOUT_MS = 60_000;
+
+type Engine = { processCommand(cmd: string): void };
+let engine: Engine | undefined;
+let onLine: ((line: string) => void) | undefined;
+let queue: Promise<unknown> = Promise.resolve();
+
+function getEngine(): Engine {
+  // lite-single: small network, no threads; still far stronger than any puzzle needs.
+  engine ??= createRequire(import.meta.url)('stockfish')('lite-single', (line: unknown) => onLine?.(String(line)));
+  return engine!;
+}
+
+/** Score (cp, side to move's view) at fixed depth, optionally restricted to one move. */
+function search(fen: string, move?: string): Promise<number> {
+  const run = () =>
+    new Promise<number>((resolve, reject) => {
+      let score: number | undefined;
+      const timer = setTimeout(() => {
+        onLine = undefined;
+        getEngine().processCommand('stop');
+        reject(new Error('stockfish timeout'));
+      }, TIMEOUT_MS);
+      onLine = (line) => {
+        const m = line.match(/ score (cp|mate) (-?\d+)/);
+        if (m) {
+          const v = Number(m[2]);
+          score = m[1] === 'cp' ? v : v > 0 ? MATE - v : -MATE - v;
+        }
+        if (line.startsWith('bestmove')) {
+          clearTimeout(timer);
+          onLine = undefined;
+          score === undefined ? reject(new Error('no score from stockfish')) : resolve(score);
+        }
+      };
+      const e = getEngine();
+      e.processCommand('ucinewgame');
+      e.processCommand(`position fen ${fen}`);
+      e.processCommand(`go depth ${DEPTH}${move ? ` searchmoves ${move}` : ''}`);
+    });
+  // One engine, so searches run one at a time even when promptfoo runs tests concurrently.
+  const result = queue.then(run, run);
+  queue = result.catch(() => undefined);
+  return result;
+}
+
+export default async (output: string, { vars }: { vars: { fen: string } }) => {
+  const answer = parseAnswer(output);
+  if (typeof answer === 'string') return { pass: false, score: 0, reason: `quality: unparseable (${answer})` };
+  // FEN comes from our validated dataset; the move is regex-checked and legal, so nothing
+  // untrusted reaches the UCI command stream.
+  if (!playUci(vars.fen, answer.move)) return { pass: false, score: 0, reason: `quality: ${answer.move} is illegal` };
+  const best = await search(vars.fen);
+  const chosen = await search(vars.fen, answer.move);
+  const loss = Math.max(0, best - chosen);
+  return {
+    pass: loss < THRESHOLD,
+    score: Math.max(0, 1 - loss / 1000),
+    reason: `quality: ${answer.move} loses ${loss}cp vs best (best ${best}, move ${chosen})`,
+  };
+};
