@@ -1,0 +1,34 @@
+# CI subset: first 10 puzzles (rows interleave themes), deterministic scorers only, plain prompt, 1 run.
+# 10 puzzles x 2 models = 20 API calls per PR. No judge, no Stockfish.
+description: chess puzzles, CI subset
+
+prompts:
+  - id: file://prompts/plain.txt
+    label: plain
+
+providers:
+  - id: anthropic:messages:claude-haiku-5-5
+    label: haiku-5.5
+    config: { max_tokens: 1024, effort: high, thinking: { type: disabled } }
+  - id: anthropic:messages:claude-sonnet-5-5
+    label: sonnet-5.5
+    config: { max_tokens: 1024, effort: high, thinking: { type: between_tools } }
+
+tests: file://data/puzzles.csv
+
+defaultTest:
+  options:
+    transformVars: file://prompts/vars.ts
+  assert:
+    - type: javascript
+      value: file://scorers/format.ts
+      metric: format
+    - type: javascript
+      value: file://scorers/legality.ts
+      metric: legality
+    - type: javascript
+      value: file://scorers/correctness.ts
+      metric: correctness
+
+evaluateOptions:
+  maxConcurrency: 4

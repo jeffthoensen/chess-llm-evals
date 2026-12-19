@@ -1,0 +1,8 @@
+Solve this chess puzzle.
+
+Position (FEN): {{fen}}
+{{side}} to move.
+
+First, list 3 candidate moves for {{side}}. For each, state the threat it creates and the opponent's best reply.
+Then give your answer as this JSON object on the last line, with nothing after it:
+{"move": "<move in UCI notation, e.g. e2e4, or e7e8q for promotion>", "explanation": "<one or two sentences>"}

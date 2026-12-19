@@ -1,0 +1,7 @@
+Solve this chess puzzle.
+
+Position (FEN): {{fen}}
+{{side}} to move.
+
+Find the best move. Reply with only this JSON object and nothing else:
+{"move": "<move in UCI notation, e.g. e2e4, or e7e8q for promotion>", "explanation": "<one or two sentences>"}
