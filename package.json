@@ -16,6 +16,7 @@
     "eval": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 promptfoo eval -c promptfooconfig.yaml --repeat 3 -o output/results.json --no-cache",
     "eval:ci": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 promptfoo eval -c promptfooconfig.ci.yaml -n 10 -o output/ci.json --no-cache",
     "summarize": "tsx scripts/summarize.ts output/results.json",
+    "eval:retry": "PROMPTFOO_DISABLE_TELEMETRY=1 PROMPTFOO_DISABLE_UPDATE=1 promptfoo eval -c promptfooconfig.yaml --filter-errors-only output/results.json --repeat 3 -o output/retry.json --no-cache",
     "baseline": "tsx scripts/check-baseline.ts output/ci.json",
     "labels:export": "tsx scripts/export-labels.ts output/results.json",
     "labels:agreement": "tsx scripts/agreement.ts"

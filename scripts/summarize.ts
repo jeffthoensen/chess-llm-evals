@@ -1,11 +1,11 @@
 // Print a markdown table: pass rate per model x prompt x scorer, with the spread across repeats.
-// Usage: npm run summarize   (reads output/results.json)
-import { graded, loadResults, type Row } from '../lib/results.ts';
+// Usage: npm run summarize [-- output/retry.json ...]   (reads output/results.json, then any retry files)
+import { loadResults, mergeRuns, type Row } from '../lib/results.ts';
 
 const METRICS = ['format', 'legality', 'correctness', 'quality', 'faithfulness'];
-const path = process.argv[2] ?? 'output/results.json';
-const all = loadResults(path);
-const rows = graded(all);
+const REPEATS = 3;
+const paths = process.argv.length > 2 ? process.argv.slice(2) : ['output/results.json'];
+const { rows, missing, total } = mergeRuns(paths.map(loadResults), REPEATS);
 // Rate over rows that have a verdict for this metric (a judge API error leaves it out).
 const pct = (xs: Row[], m: string) => {
   const judged = xs.filter((r) => m in r.scores);
@@ -46,6 +46,6 @@ for (const key of cells) {
 }
 console.log(`\nRefused answers count as fails in every scorer.`);
 console.log(`Pass rate over all runs; (min-max) across the ${repeats} repeat(s).`);
-console.log(`Errored calls excluded: ${all.length - rows.length} of ${all.length}.`);
-const missing = METRICS.map((m) => [m, rows.filter((r) => !(m in r.scores)).length] as const).filter(([, n]) => n);
-if (missing.length) console.log(`Missing verdicts (grader API errors): ${missing.map(([m, n]) => `${m} ${n}`).join(', ')}.`);
+console.log(`Answers missing after API errors: ${missing} of ${total}.`);
+const noVerdict = METRICS.map((m) => [m, rows.filter((r) => !(m in r.scores)).length] as const).filter(([, n]) => n);
+if (noVerdict.length) console.log(`Missing verdicts (judge errors or refusals): ${noVerdict.map(([m, n]) => `${m} ${n}`).join(', ')}.`);

@@ -92,6 +92,7 @@ test('results: assertion failures are graded, provider errors are excluded', asy
     { ...base, error: 'x', failureReason: 1, gradingResult: { componentResults: [
       { pass: true, assertion: { metric: 'format' } },
       { pass: false, reason: 'API call error: Connection error.', assertion: { metric: 'faithfulness' } },
+      { pass: false, reason: 'No output', metadata: { graderError: true }, assertion: { metric: 'legality' } },
     ] } },
   ] } }));
   const rows = loadResults(file);
@@ -123,4 +124,16 @@ test('prompts: nothing we send asks for reasoning (Anthropic reasoning_extractio
   for (const word of ['reason', 'think', 'scratchpad', 'trace', 'step by step', 'chain of thought', 'verbatim']) {
     assert.ok(!sent.toLowerCase().includes(word), `prompt text contains "${word}"`);
   }
+});
+
+test('results: merging a retry keeps at most 3 answers per puzzle, originals first', async () => {
+  const { mergeRuns } = await import('../lib/results.ts');
+  const row = (id: string, tag: string, error: string | null = null) =>
+    ({ model: 'm', prompt: 'plain', vars: { id }, output: tag, error, refused: false, scores: {} });
+  const original = [row('a', 'a1'), row('a', 'a2'), row('a', '', 'credit'), row('b', '', 'credit'), row('b', '', 'credit'), row('b', '', 'credit')];
+  const retry = [row('a', 'a-r1'), row('a', 'a-r2'), row('a', 'a-r3'), row('b', 'b-r1'), row('b', 'b-r2'), row('b', '', 'credit')];
+  const { rows, missing, total } = mergeRuns([original, retry], 3);
+  assert.deepEqual(rows.map((r) => r.output), ['a1', 'a2', 'a-r1', 'b-r1', 'b-r2']);
+  assert.equal(missing, 1);
+  assert.equal(total, 6);
 });
