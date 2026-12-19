@@ -1,0 +1,42 @@
+// Read a promptfoo output JSON file (`promptfoo eval -o file.json`) into flat rows.
+import { readFileSync } from 'node:fs';
+
+export type Row = {
+  model: string;
+  prompt: string;
+  vars: Record<string, string>;
+  output: string;
+  error: string | null;
+  scores: Record<string, boolean>; // metric name -> pass
+};
+
+type Component = { pass: boolean; assertion?: { metric?: string } };
+type Result = {
+  provider: { id: string; label?: string };
+  prompt: { label?: string };
+  vars: Record<string, string>;
+  response?: { output?: unknown };
+  error?: string | null;
+  failureReason?: number; // promptfoo: 0 none, 1 assertion failed, 2 provider/API error
+  gradingResult?: { componentResults?: Component[] } | null;
+};
+
+export function loadResults(path: string): Row[] {
+  const data = JSON.parse(readFileSync(path, 'utf8')) as { results: { results: Result[] } };
+  return data.results.results.map((r) => ({
+    model: r.provider.label ?? r.provider.id,
+    prompt: (r.prompt.label ?? '?').split(':')[0], // label comes back as "plain: prompts/plain.txt: ..."
+    vars: r.vars,
+    output: typeof r.response?.output === 'string' ? r.response.output : '',
+    // `error` also holds assertion-failure text, so only failureReason 2 means the call itself failed.
+    error: r.failureReason === 2 ? (r.error ?? 'provider error') : null,
+    scores: Object.fromEntries(
+      (r.gradingResult?.componentResults ?? [])
+        .filter((c) => c.assertion?.metric)
+        .map((c) => [c.assertion!.metric!, c.pass]),
+    ),
+  }));
+}
+
+/** API/provider errors are not model failures: report them separately, never count them as fails. */
+export const graded = (rows: Row[]) => rows.filter((r) => !r.error && r.output);

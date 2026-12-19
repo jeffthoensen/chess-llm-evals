@@ -78,3 +78,20 @@ test('stats: seeded rng is reproducible', () => {
   const [r1, r2] = [rng(7), rng(7)];
   assert.deepEqual([r1(), r1(), r1()], [r2(), r2(), r2()]);
 });
+
+test('results: assertion failures are graded, provider errors are excluded', async () => {
+  const { writeFileSync, mkdtempSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { graded, loadResults } = await import('../lib/results.ts');
+  const base = { provider: { id: 'p', label: 'm' }, prompt: { label: 'plain: prompts/plain.txt: x' }, vars: { id: 'a' }, response: { output: 'o' } };
+  const file = join(mkdtempSync(join(tmpdir(), 'res-')), 'r.json');
+  writeFileSync(file, JSON.stringify({ results: { results: [
+    { ...base, error: 'legality: illegal', failureReason: 1, gradingResult: { componentResults: [{ pass: false, assertion: { metric: 'legality' } }] } },
+    { ...base, error: 'HTTP 529 overloaded', failureReason: 2, gradingResult: null },
+  ] } }));
+  const rows = loadResults(file);
+  assert.equal(rows[0].prompt, 'plain');
+  assert.equal(graded(rows).length, 1);
+  assert.equal(graded(rows)[0].scores.legality, false);
+});
